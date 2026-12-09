@@ -10,7 +10,7 @@ import streamlit as st
 from fcs_studio.tools.ir_tools import split_states
 
 if TYPE_CHECKING:
-    from fcs_studio.app_state._app_state import AppState
+    from ._app_state import AppState
 
 
 def plot_spec(state: AppState, spectrum_type: str, pointer: bool, pointer_value: float) -> None:

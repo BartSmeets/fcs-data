@@ -11,7 +11,7 @@ Python package for handling FCS mass spectrometry data: from reading the raw dat
 - Peak finding
 - Peak fitting with [`lmfit`](https://lmfit.github.io/lmfit-py/), including ready-made lineshapes (`c60`, `gelius`)
 - [Example notebooks](#examples) that walk through the workflow, from loading data to peak fitting
-- [FCS Studio](#fcs-studio): an interactive [Streamlit](https://streamlit.io/) app to browse, calibrate and visualise your data
+- [FCS Studio](#fcs-studio): an interactive [Streamlit](https://streamlit.io/) app to browse, calibrate and visualise your data, launched with a single `fcs-studio` command
 
 ## Installation
 
@@ -23,7 +23,7 @@ cd fcs-data
 pip install -e .
 ```
 
-To also run the [FCS Studio](#fcs-studio) app, install the optional `studio` dependencies:
+To also run the [FCS Studio](#fcs-studio) app, install the optional `studio` dependencies. This also provides the `fcs-studio` command:
 
 ```bash
 pip install -e ".[studio]"
@@ -36,6 +36,14 @@ pip install -e ".[examples]"
 pip install -e ".[studio,examples]"   # both
 ```
 
+If you only want to use FCS Studio and not modify the code, you can install it straight from GitHub into an isolated environment with [pipx](https://pipx.pypa.io) or [uv](https://docs.astral.sh/uv/):
+
+```bash
+pipx install "fcs-data[studio] @ git+https://github.com/BartSmeets/fcs-data"
+# or
+uv tool install "fcs-data[studio] @ git+https://github.com/BartSmeets/fcs-data"
+```
+
 ### Requirements
 
 - Python 3.10+
@@ -46,6 +54,25 @@ pip install -e ".[studio,examples]"   # both
 
 The `studio` extra additionally installs [Streamlit](https://streamlit.io/), [Plotly](https://plotly.com/python/), [pandas](https://pandas.pydata.org/) and [toml](https://github.com/uiri/toml).
 The `examples` extra installs [Matplotlib](https://matplotlib.org/) and [JupyterLab](https://jupyterlab.readthedocs.io/).
+
+## Project structure
+
+The repository ships two top-level Python packages in a single distribution:
+
+```text
+src/
+├── fcs_data/        # the library: reading, calibration, fitting, lineshapes
+└── fcs_studio/      # the FCS Studio app (depends on fcs_data, never the reverse)
+    ├── launcher.py  # entry point of the `fcs-studio` command
+    ├── Home.py      # Streamlit entry script
+    ├── pages/       # Streamlit pages (thin wrappers)
+    ├── views/       # page implementations called by the wrappers
+    ├── tools/       # helper functions
+    └── app_state.py
+examples/            # example notebooks and data
+```
+
+`fcs_data` only needs the core dependencies. The Streamlit, Plotly and pandas dependencies of `fcs_studio` are installed with the `studio` extra.
 
 ## API overview
 
@@ -165,13 +192,18 @@ jupyter lab
 
 ## FCS Studio
 
-The [`studio`](studio/) folder contains **FCS Studio**, an interactive web app built with [Streamlit](https://streamlit.io/) and [Plotly](https://plotly.com/python/) for quickly inspecting ToF data recorded by the FCS setup, without writing any code. It uses `fcs_data.MassSpec` to load and process the data.
+The [`fcs_studio`](src/fcs_studio/) package contains **FCS Studio**, an interactive web app built with [Streamlit](https://streamlit.io/) and [Plotly](https://plotly.com/python/) for quickly inspecting ToF data recorded by the FCS setup, without writing any code. It uses `fcs_data.MassSpec` to load and process the data.
 
-To run it, install the package with the `studio` extra (see [Installation](#installation)) and start the app from the `studio` folder:
+To run it, install the package with the `studio` extra (see [Installation](#installation)) and start the app from any folder:
 
 ```bash
-cd studio
-streamlit run Home.py
+fcs-studio
+```
+
+Extra arguments are passed on to Streamlit, for example to change the port:
+
+```bash
+fcs-studio --server.port 8502
 ```
 
 The app offers:
@@ -180,7 +212,7 @@ The app offers:
 - **Calibration Tool**: fit the calibration constants from known (time, mass) pairs and store them under a label for later use.
 - **IR Spectroscopy**: integrate the signal at the detected masses for a series of laser-on/laser-off measurements (work in progress).
 
-See [`studio/README.md`](studio/README.md) for the details.
+See [`src/fcs_studio/README.md`](src/fcs_studio/README.md) for the details.
 
 ## Lineshapes
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fcs-data"
-version = "0.1.0"
+version = "0.1.1"
 description = "Package for reading and processing FCS data."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,6 +19,9 @@ dependencies = [
     "lmfit",
     "pybaselines",
 ]
+
+[project.scripts]
+fcs-studio = "fcs_studio.launcher:main"
 
 [project.optional-dependencies]
 # Extra dependencies for the FCS Studio app: pip install -e ".[studio]"
