@@ -1,5 +1,6 @@
 import streamlit as st
-from fcs_studio.pages import calibration
+
+from fcs_studio.views import ir_spectroscopy
 
 st.set_page_config(
     page_title="FCS Studio",
@@ -7,4 +8,4 @@ st.set_page_config(
     layout="wide",
 )
 
-calibration.main()
+ir_spectroscopy.main()

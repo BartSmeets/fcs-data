@@ -11,7 +11,7 @@ import streamlit as st
 from fcs_data import MassSpec
 
 if TYPE_CHECKING:
-    from fcs_studio.app_state._app_state import AppState
+    from ._app_state import AppState
 
 
 def build_dataframe(state: AppState):
